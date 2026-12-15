@@ -7,8 +7,10 @@ SCHEMA=/app/apps/api/prisma/schema.prisma
 echo "Running migrations..."
 $PRISMA migrate deploy --schema $SCHEMA
 
-echo "Running seed..."
-node /app/apps/api/dist/prisma/seed.js || echo "Seed skipped or already seeded"
+if [ "$RUN_SEED" = "true" ]; then
+  echo "Running seed..."
+  node /app/apps/api/dist/prisma/seed.js
+fi
 
 echo "Starting API..."
 exec node /app/apps/api/dist/src/main.js
