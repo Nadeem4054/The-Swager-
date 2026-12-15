@@ -1,4 +1,5 @@
 name: Deploy Web to ECS
+
 on:
   push:
     branches: [main]
@@ -6,17 +7,21 @@ on:
       - 'apps/web/**'
       - 'libs/shared/**'
       - 'Dockerfile.web'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
+
 env:
-  AWS_REGION: ap-south-1
+  AWS_REGION: ap-southeast-2
   ECR_REPOSITORY: the-swagger-web
   ECS_CLUSTER: the-swagger-cluster
   ECS_SERVICE: the-swagger-web-service
+  ECS_TASK_FAMILY: the-swagger-web
   CONTAINER_NAME: the-swagger-web
+
 jobs:
   deploy:
-    name: Build & Deploy Swagger Web
+    name: Build and deploy Web
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -34,28 +39,28 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build, tag, and push Web image to ECR
+      - name: Build and push image to ECR
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:latest
-          docker build -f Dockerfile.web -t $IMAGE .
+          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+          docker build -f Dockerfile.web -t $IMAGE -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
           docker push $IMAGE
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
 
-      - name: Download current ECS task definition
+      - name: Download current task definition
         run: |
           aws ecs describe-task-definition \
-            --task-definition the-swagger-web \
-            --query taskDefinition \
-            > task-definition-web-current.json
+            --task-definition $ECS_TASK_FAMILY \
+            --query taskDefinition > task-definition-current.json
 
-      - name: Update ECS task definition with new image
+      - name: Put new image into task definition
         id: task-def
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition: task-definition-web-current.json
+          task-definition: task-definition-current.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ steps.build-image.outputs.image }}
 
@@ -65,10 +70,10 @@ jobs:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           service: ${{ env.ECS_SERVICE }}
           cluster: ${{ env.ECS_CLUSTER }}
-          wait-for-service-stability: false
+          wait-for-service-stability: true
 
-      - name: Deployment summary
+      - name: Summary
         run: |
-          echo "Image: ${{ steps.build-image.outputs.image }}"
-          echo "Cluster: ${{ env.ECS_CLUSTER }}"
-          echo "Service: ${{ env.ECS_SERVICE }}"
+          echo "Image:   ${{ steps.build-image.outputs.image }}"
+          echo "Cluster: $ECS_CLUSTER"
+          echo "Service: $ECS_SERVICE"
