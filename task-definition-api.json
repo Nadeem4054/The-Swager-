@@ -4,12 +4,12 @@
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "512",
   "memory": "1024",
-  "executionRoleArn": "arn:aws:iam:::role/ecsTaskExecutionRole",
-  "taskRoleArn": "arn:aws:iam:::role/ecsTaskRole",
+  "executionRoleArn": "arn:aws:iam::868335352827:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::868335352827:role/ecsTaskRole",
   "containerDefinitions": [
     {
       "name": "the-swagger-api",
-      "image": ".dkr.ecr.ap-south-1.amazonaws.com/the-swagger-api:latest",
+      "image": "868335352827.dkr.ecr.ap-southeast-2.amazonaws.com/the-swagger-api:latest",
       "essential": true,
       "portMappings": [
         {
@@ -25,27 +25,28 @@
       "secrets": [
         {
           "name": "DATABASE_URL",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1::secret:the-swagger/pg-database-url-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:868335352827:secret:the-swagger/pg-database-url-XXXXXX"
         },
         {
           "name": "JWT_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1::secret:the-swagger/jwt-secret-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:868335352827:secret:the-swagger/jwt-secret-XXXXXX"
         },
         {
           "name": "COOKIE_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1::secret:the-swagger/cookie-secret-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:868335352827:secret:the-swagger/cookie-secret-XXXXXX"
         },
         {
           "name": "CORS_ORIGIN",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1::secret:the-swagger/cors-origin-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:868335352827:secret:the-swagger/cors-origin-XXXXXX"
         }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
           "awslogs-group": "/ecs/the-swagger-api",
-          "awslogs-region": "ap-south-1",
-          "awslogs-stream-prefix": "ecs"
+          "awslogs-region": "ap-southeast-2",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
         }
       },
       "healthCheck": {
