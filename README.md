@@ -1,4 +1,4 @@
-# The Swagger – Project Management Platform
+# The Swagger – Project Management Platform  
 
 A full-stack project management platform built for design & construction teams. Manage projects, track budgets, assign tasks, and collaborate across roles — all in one place.
 
